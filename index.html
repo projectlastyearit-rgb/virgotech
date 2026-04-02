@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virgotech — Evidentiary Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg:           #07080F;
+  --bg-1:         #0D0E18;
+  --bg-2:         #12141F;
+  --bg-3:         #1A1C2A;
+  --bg-4:         #222535;
+
+  --border-0:     rgba(255,255,255,0.04);
+  --border-1:     rgba(255,255,255,0.08);
+  --border-2:     rgba(255,255,255,0.14);
+  --border-3:     rgba(255,255,255,0.24);
+
+  --t-0:          #ECEDF5;
+  --t-1:          rgba(236,237,245,0.60);
+  --t-2:          rgba(236,237,245,0.35);
+  --t-3:          rgba(236,237,245,0.16);
+  --t-4:          rgba(236,237,245,0.07);
+
+  --blue:         #5B8EFF;
+  --blue-bright:  #7AABFF;
+  --blue-glow:    rgba(91,142,255,0.18);
+  --blue-dim:     rgba(91,142,255,0.08);
+  --blue-bd:      rgba(91,142,255,0.22);
+
+  --green:        #4FC98A;
+  --green-dim:    rgba(79,201,138,0.08);
+  --green-bd:     rgba(79,201,138,0.20);
+
+  --amber:        #D4A84B;
+  --amber-dim:    rgba(212,168,75,0.08);
+  --amber-bd:     rgba(212,168,75,0.20);
+
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+
+  --nav-h: 52px;
+  --max-w: 1200px;
+  --pad:   clamp(24px, 5vw, 80px);
+
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 10px;
+
+  --ease: cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ═══════════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);color:var(--t-0);font-family:var(--font-mono);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;scroll-behavior:smooth;}
+body{min-height:100vh;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea{font-family:inherit;}
+svg{display:block;}
+
+/* ═══════════════════════════════════════════════
+   VIRGOTECH MARK — SVG canvas
+═══════════════════════════════════════════════ */
+.vt-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ═══════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════ */
+#site-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: var(--nav-h);
+  background: rgba(7,8,15,0.88);
+  border-bottom: 1px solid var(--border-0);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex; align-items: center;
+  padding: 0 var(--pad);
+  gap: 0;
+  transition: border-color 0.3s;
+}
+.nav-brand {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--t-0);
+  padding-right: 28px;
+  border-right: 1px solid var(--border-1);
+  margin-right: 24px;
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-brand-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #a0c4ff, #5B8EFF);
+  box-shadow: 0 0 6px rgba(91,142,255,0.6);
+  flex-shrink: 0;
+}
+.nav-links {
+  display: flex; align-items: center; height: 100%; flex: 1;
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar{display:none;}
+.nav-link {
+  display: flex; align-items: center; height: 100%;
+  padding: 0 16px;
+  font-size: 11px; letter-spacing: 0.06em;
+  color: var(--t-2);
+  border-bottom: 1.5px solid transparent;
+  white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-link:hover { color: var(--t-1); }
+.nav-link.active { color: var(--t-0); border-bottom-color: var(--blue); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.nav-badge {
+  font-size: 10px; letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  color: var(--t-2);
+  background: var(--bg-2);
+}
+.nav-badge.live {
+  background: var(--green-dim);
+  border-color: var(--green-bd);
+  color: var(--green);
+  display: flex; align-items: center; gap: 5px;
+}
+.live-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse-live 2s ease-in-out infinite;
+}
+@keyframes pulse-live {
+  0%,100%{opacity:1;} 50%{opacity:0.4;}
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════════════════ */
+.page {
+  display: none; min-height: 100vh;
+  padding-top: var(--nav-h);
+}
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════════ */
+.container { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--pad); }
+
+.section-label {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--t-2); font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px;
+}
+.section-label::before { content:''; width:16px; height:1px; background:var(--border-3); flex-shrink:0; }
+
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-0);
+  background: var(--bg-2);
+  flex-wrap: wrap; gap: 8px;
+}
+.card-header-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--t-2); font-weight: 500; }
+.card-body { padding: 20px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: var(--r-sm); border: 1px solid;
+  white-space: nowrap; flex-shrink: 0;
+}
+.badge-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.badge-blue { background:var(--blue-dim); border-color:var(--blue-bd); color:var(--blue-bright); }
+.badge-green { background:var(--green-dim); border-color:var(--green-bd); color:var(--green); }
+.badge-amber { background:var(--amber-dim); border-color:var(--amber-bd); color:var(--amber); }
+.badge-neutral { background:transparent; border-color:var(--border-1); color:var(--t-2); }
+
+.field-list { display:flex; flex-direction:column; }
+.field-row {
+  display: grid; grid-template-columns: 110px 1fr;
+  gap: 12px; padding: 8px 0;
+  border-bottom: 1px solid var(--border-0);
+  align-items: baseline;
+}
+.field-row:last-child { border-bottom: none; }
+.field-k { font-size: 11px; color: var(--t-2); letter-spacing: 0.04em; }
+.field-v { font-size: 12px; color: var(--t-1); letter-spacing: 0.02em; word-break: break-word; }
+.field-v.accent-blue { color: var(--blue-bright); }
+.field-v.accent-green { color: var(--green); }
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 0.08em;
+  padding: 10px 22px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  color: var(--t-1);
+  background: var(--bg-2);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg-3); border-color: var(--border-3); color: var(--t-0); }
+.btn-primary {
+  background: var(--blue-dim);
+  border-color: var(--blue-bd);
+  color: var(--blue-bright);
+}
+.btn-primary:hover { background: rgba(91,142,255,0.14); border-color: var(--blue); }
+.btn-ghost {
+  background: transparent; border-color: transparent;
+  color: var(--t-2); padding: 10px 0;
+}
+.btn-ghost:hover { color: var(--t-0); }
+
+.divider { height: 1px; background: var(--border-0); }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(16px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.6s var(--ease) both; }
+.delay-1 { animation-delay: 0.08s; }
+.delay-2 { animation-delay: 0.16s; }
+.delay-3 { animation-delay: 0.24s; }
+.delay-4 { animation-delay: 0.32s; }
+.delay-5 { animation-delay: 0.40s; }
+
+/* ═══════════════════════════════════════════════
+   PAGE 1 — ENTRY
+═══════════════════════════════════════════════ */
+#page-entry {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 100vh;
+  padding: 0 var(--pad);
+  position: relative; overflow: hidden;
+}
+#page-entry.active { display: flex; }
+
+.entry-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -55%);
+  width: min(600px, 80vw); height: min(600px, 80vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(91,142,255,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  animation: glow-breathe 10s ease-in-out infinite;
+}
+@keyframes glow-breathe {
+  0%,100%{ opacity:0.7; transform:translate(-50%,-55%) scale(1); }
+  50%{ opacity:1; transform:translate(-50%,-55%) scale(1.04); }
+}
+
+.entry-mark-wrap {
+  width: min(180px, 22vw); height: min(180px, 22vw);
+  margin-bottom: 40px;
+  position: relative;
+}
+.entry-mark-glow {
+  position: absolute; inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(91,142,255,0.12) 0%, transparent 65%);
+  pointer-events: none;
+  animation: glow-breathe 10s ease-in-out infinite;
+}
+
+.entry-tagline {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 2.5vw, 26px);
+  font-weight: 300;
+  color: var(--t-1);
+  letter-spacing: 0.01em;
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.entry-action {
+  font-family: var(--font-mono);
+  font-size: 12px; letter-spacing: 0.12em;
+  color: var(--t-2);
+  background: transparent;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.entry-action:hover {
+  color: var(--t-0);
+  border-color: var(--blue-bd);
+  background: var(--blue-dim);
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE 2 — ABOUT (system overview)
+═══════════════════════════════════════════════ */
+#page-about.active { display: block; }
+
+.about-hero {
+  padding: 80px 0 64px;
+  border-bottom: 1px solid var(--border-0);
+  margin-bottom: 80px;
+}
+.about-hero-inner {
+  display: grid; grid-template-columns: 1fr 320px;
+  gap: 64px; align-items: start;
+}
+.about-title {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 600; letter-spacing: -0.04em; line-height: 0.95;
+  color: var(--t-0); margin-bottom: 20px;
+}
+.about-subtitle {
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 300; color: var(--t-2);
+  letter-spacing: -0.01em; margin-bottom: 32px;
+}
+.about-desc {
+  font-family: var(--font-sans); font-size: 15px;
+  color: var(--t-1); line-height: 1.74; max-width: 54ch;
+}
+.about-stat-panel {
+  background: var(--bg-1); border: 1px solid var(--border-1);
+  border-radius: var(--r-lg); overflow: hidden;
+  position: sticky; top: calc(var(--nav-h) + 24px);
+}
+
+.system-layers {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  margin-bottom: 80px;
+}
+.layer-card {
+  background: var(--bg-1); border: 1px solid var(--border-1);
+  border-radius: var(--r-lg); padding: 28px 24px;
+  transition: border-color 0.2s;
+}
+.layer-card:hover { border-color: var(--blue-bd); }
+.layer-num {
+  font-size: 10px; letter-spacing: 0.14em; color: var(--t-3);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 6px;
+}
+.layer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+.layer-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--t-0); margin-bottom: 8px; }
+.layer-role {
+  font-family: var(--font-sans); font-size: 13px;
+  color: var(--t-2); line-height: 1.6; margin-bottom: 20px;
+}
+.layer-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 16px; border-top: 1px solid var(--border-0);
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE 3 — OICS
+═══════════════════════════════════════════════ */
+#page-oics.active { display: block; }
+
+.oics-hero {
+  padding: 80px 0 64px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 48px; border-bottom: 1px solid var(--border-0); margin-bottom: 64px;
+  flex-wrap: wrap;
+}
+.oics-mark-large {
+  width: 100px; height: 100px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--blue-bd);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.oics-mark-large::before {
+  content:''; position:absolute; inset:8px;
+  border-radius:50%; border:1px solid var(--border-1);
+}
+.oics-mark-large-text {
+  font-size: 14px; font-weight: 600; letter-spacing: 0.06em; color: var(--blue-bright);
+  position: relative; z-index: 1;
+}
+
+.oics-integrity-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  border: 1px solid var(--border-1); border-radius: var(--r-lg);
+  overflow: hidden; margin-bottom: 32px;
+}
+.oics-cell {
+  padding: 20px;
+  border-right: 1px solid var(--border-0);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.oics-cell:last-child { border-right: none; }
+.oics-cell-val { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--t-0); }
+.oics-cell-val.blue { color: var(--blue-bright); }
+.oics-cell-val.green { color: var(--green); }
+.oics-cell-key { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-2); font-weight: 500; }
+
+.oics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.oics-grid-full { grid-column: 1 / -1; }
+
+.sha-display {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.3vw, 14px);
+  color: var(--blue-bright); letter-spacing: 0.08em;
+  line-height: 2; word-break: break-all;
+}
+.sha-display .dim { color: rgba(122,171,255,0.35); }
+
+.prov-chain { display: flex; flex-direction: column; }
+.prov-step {
+  display: flex; gap: 20px; align-items: flex-start;
+  padding: 16px 0; border-bottom: 1px solid var(--border-0);
+}
+.prov-step:last-child { border-bottom: none; padding-bottom: 0; }
+.prov-track { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 14px; padding-top: 3px; }
+.prov-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid var(--border-2);
+  background: var(--bg-2); flex-shrink: 0; position: relative; z-index: 1;
+}
+.prov-dot.done {
+  background: var(--green-dim); border-color: var(--green-bd);
+}
+.prov-dot.done::after {
+  content:''; position:absolute; inset:2px; border-radius:50%; background: var(--green);
+}
+.prov-line { width: 1px; flex: 1; min-height: 16px; background: var(--border-0); margin-top: 2px; }
+.prov-content { flex: 1; }
+.prov-idx { font-size: 10px; letter-spacing: 0.1em; color: var(--t-3); margin-bottom: 2px; }
+.prov-event { font-size: 13px; font-weight: 500; color: var(--t-0); margin-bottom: 4px; }
+.prov-time { font-size: 11px; color: var(--t-2); letter-spacing: 0.04em; }
+.prov-detail { font-family: var(--font-sans); font-size: 11px; color: var(--t-2); font-style: italic; }
+
+/* ═══════════════════════════════════════════════
+   PAGE 4 — BTP
+═══════════════════════════════════════════════ */
+#page-btp.active { display: block; }
+
+.btp-layout { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - var(--nav-h)); }
+.btp-sidebar {
+  background: var(--bg-1); border-right: 1px solid var(--border-0);
+  padding: 32px 0; display: flex; flex-direction: column;
+}
+.btp-sb-section { padding: 0 16px; margin-bottom: 24px; }
+.btp-sb-label { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--t-3); padding: 0 8px; margin-bottom: 6px; }
+.btp-sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px; border-radius: var(--r-md);
+  font-size: 12px; color: var(--t-2);
+  cursor: default; letter-spacing: 0.02em;
+  transition: background 0.15s, color 0.15s;
+}
+.btp-sb-item:hover { background: var(--bg-3); color: var(--t-1); }
+.btp-sb-item.active { background: var(--bg-3); color: var(--t-0); }
+.btp-sb-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--t-3); flex-shrink: 0; }
+.btp-sb-dot.on { background: var(--green); }
+.btp-sb-count { margin-left: auto; font-size: 10px; color: var(--t-3); }
+.btp-sb-divider { height: 1px; background: var(--border-0); margin: 8px 16px; }
+
+.btp-main { padding: 40px 48px; overflow: auto; }
+.btp-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+}
+.btp-page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--t-0); margin-bottom: 4px; }
+.btp-page-sub { font-size: 11px; color: var(--t-2); letter-spacing: 0.04em; }
+.btp-actions { display: flex; gap: 8px; }
+
+.btp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.btp-stat {
+  background: var(--bg-1); border: 1px solid var(--border-0);
+  border-radius: var(--r-md); padding: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.btp-stat-val { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--t-0); line-height: 1; }
+.btp-stat-val.green { color: var(--green); }
+.btp-stat-val.blue  { color: var(--blue-bright); }
+.btp-stat-key { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-2); }
+
+.table-wrap { border: 1px solid var(--border-1); border-radius: var(--r-lg); overflow: hidden; }
+.table-head {
+  display: grid; grid-template-columns: 2fr 1fr 1.3fr 1fr 72px;
+  background: var(--bg-2); border-bottom: 1px solid var(--border-0);
+}
+.table-th { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--t-2); padding: 12px 16px; font-weight: 500; }
+.table-body { display: flex; flex-direction: column; }
+.table-row {
+  display: grid; grid-template-columns: 2fr 1fr 1.3fr 1fr 72px;
+  border-bottom: 1px solid var(--border-0);
+  align-items: center;
+  transition: background 0.12s;
+}
+.table-row:last-child { border-bottom: none; }
+.table-row:hover { background: rgba(255,255,255,0.02); }
+.table-td { font-size: 12px; color: var(--t-1); padding: 12px 16px; letter-spacing: 0.02em; }
+.table-td.name { color: var(--t-0); font-weight: 500; }
+.table-td-sub { font-size: 10px; color: var(--t-2); margin-top: 2px; letter-spacing: 0.04em; }
+.hash-val { font-size: 11px; color: var(--blue-bright); letter-spacing: 0.04em; }
+.open-btn {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
+  padding: 5px 10px; border: 1px solid var(--border-1); border-radius: var(--r-sm);
+  color: var(--t-2); background: transparent; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.open-btn:hover { border-color: var(--border-3); color: var(--t-0); }
+
+/* ═══════════════════════════════════════════════
+   PAGE 5 — DOCUMENTS
+═══════════════════════════════════════════════ */
+#page-docs.active { display: block; }
+
+.docs-header {
+  padding: 64px 0 48px;
+  border-bottom: 1px solid var(--border-0);
+  margin-bottom: 48px;
+}
+.docs-title { font-size: clamp(28px, 4vw, 48px); font-weight: 600; letter-spacing: -0.04em; color: var(--t-0); margin-bottom: 12px; }
+.docs-sub { font-family: var(--font-sans); font-size: 15px; color: var(--t-2); max-width: 52ch; line-height: 1.65; }
+
+.access-layers { display: flex; flex-direction: column; gap: 48px; }
+
+.access-layer { }
+.layer-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 20px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-0);
+}
+.layer-tag {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: var(--r-sm); border: 1px solid;
+  font-weight: 500;
+}
+.layer-tag.open { background: var(--green-dim); border-color: var(--green-bd); color: var(--green); }
+.layer-tag.verified { background: var(--blue-dim); border-color: var(--blue-bd); color: var(--blue-bright); }
+.layer-tag.controlled { background: var(--amber-dim); border-color: var(--amber-bd); color: var(--amber); }
+.layer-title { font-size: 15px; font-weight: 600; color: var(--t-0); letter-spacing: -0.01em; }
+.layer-desc { font-family: var(--font-sans); font-size: 12px; color: var(--t-2); margin-left: auto; font-style: italic; }
+
+.doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+
+.doc-card {
+  background: var(--bg-1); border: 1px solid var(--border-1);
+  border-radius: var(--r-lg); padding: 20px;
+  cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.doc-card:hover { border-color: var(--border-2); background: var(--bg-2); }
+.doc-card.locked { opacity: 0.5; cursor: not-allowed; }
+.doc-card.locked:hover { border-color: var(--border-1); background: var(--bg-1); }
+
+.doc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.doc-icon {
+  width: 36px; height: 40px;
+  background: var(--bg-3); border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 5px; font-size: 8px; color: var(--t-2);
+  flex-shrink: 0; position: relative; letter-spacing: 0.04em;
+}
+.doc-icon::before {
+  content:''; position:absolute; top:0; right:0;
+  width:9px; height:9px;
+  border-left: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-1);
+  background: var(--bg-2);
+}
+.doc-icon.blue { background: var(--blue-dim); border-color: var(--blue-bd); color: var(--blue-bright); }
+
+.doc-name { font-size: 13px; font-weight: 500; color: var(--t-0); margin-bottom: 3px; letter-spacing: 0.01em; }
+.doc-meta { font-size: 10px; color: var(--t-2); letter-spacing: 0.04em; }
+
+.doc-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 10px; border-top: 1px solid var(--border-0);
+}
+
+/* Intent form */
+.intent-form-wrap {
+  background: var(--bg-1); border: 1px solid var(--border-1);
+  border-radius: var(--r-lg); padding: 28px;
+  margin-top: 16px; display: none;
+}
+.intent-form-wrap.visible { display: block; }
+.intent-title { font-size: 14px; font-weight: 500; color: var(--t-0); margin-bottom: 8px; }
+.intent-desc { font-family: var(--font-sans); font-size: 12px; color: var(--t-2); margin-bottom: 20px; line-height: 1.6; }
+.intent-fields { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.intent-input {
+  width: 100%; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em;
+  color: var(--t-0); background: var(--bg-2); border: 1px solid var(--border-1);
+  border-radius: var(--r-md); padding: 10px 14px; outline: none;
+  transition: border-color 0.15s;
+}
+.intent-input:focus { border-color: var(--blue-bd); }
+.intent-input::placeholder { color: var(--t-2); }
+.intent-submitted { display: none; text-align: center; padding: 20px 0; }
+.intent-submitted.visible { display: block; }
+.intent-submitted-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--green-dim); border: 1px solid var(--green-bd);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE 6 — DOCUMENT RESOLUTION (record)
+═══════════════════════════════════════════════ */
+#page-record { display: none; min-height: 100vh; padding-top: var(--nav-h); }
+#page-record.active { display: block; }
+
+.record-back {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--t-2); letter-spacing: 0.06em;
+  padding: 20px 0; cursor: pointer;
+  transition: color 0.15s;
+  max-width: var(--max-w); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad);
+}
+.record-back:hover { color: var(--t-0); }
+
+.record-wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--pad) 80px; }
+
+.record-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 40px; padding: 32px 0 40px; border-bottom: 1px solid var(--border-0); margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+.record-title-block {}
+.record-eyebrow { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--t-2); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.record-eyebrow::before { content:''; width:14px; height:1px; background: var(--border-3); }
+.record-main-title { font-size: clamp(28px,4vw,44px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: var(--t-0); margin-bottom: 10px; }
+.record-sub { font-family: var(--font-sans); font-size: 14px; color: var(--t-2); font-style: italic; margin-bottom: 16px; }
+.record-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.record-oics-mark {
+  width: 84px; height: 84px; border-radius: 50%;
+  border: 1.5px solid var(--blue-bd);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 4px;
+  position: relative; flex-shrink: 0;
+}
+.record-oics-mark::before {
+  content:''; position:absolute; inset:8px;
+  border-radius: 50%; border: 1px solid var(--border-0);
+}
+.record-oics-text { font-size: 13px; font-weight: 600; color: var(--blue-bright); letter-spacing: 0.05em; position: relative; z-index:1; }
+
+.record-integrity {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 0;
+  border: 1px solid var(--border-1); border-radius: var(--r-lg); overflow: hidden;
+  margin-bottom: 32px;
+}
+.ri-cell {
+  padding: 18px 20px; border-right: 1px solid var(--border-0);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.ri-cell:last-child { border-right:none; }
+.ri-val { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; line-height:1; color: var(--t-0); }
+.ri-val.blue { color: var(--blue-bright); }
+.ri-val.green { color: var(--green); }
+.ri-key { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-2); }
+
+.record-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.record-grid-full { grid-column: 1/-1; }
+
+/* Document viewer */
+.doc-viewer { border: 1px solid var(--border-1); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 16px; }
+.doc-viewer-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px; background: var(--bg-2); border-bottom: 1px solid var(--border-0);
+  flex-wrap: wrap; gap: 8px;
+}
+.doc-viewer-title { font-size: 13px; font-weight: 500; color: var(--t-0); }
+.doc-viewer-body { padding: 20px; background: var(--bg-1); }
+.skeleton { height: 8px; border-radius: 2px; background: var(--bg-3); margin-bottom: 10px; border: 1px solid var(--border-0); }
+
+.access-record-block { border: 1px solid var(--green-bd); border-radius: var(--r-lg); overflow: hidden; }
+.ar-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 18px; background: rgba(79,201,138,0.05);
+  border-bottom: 1px solid var(--green-bd); flex-wrap: wrap; gap: 8px;
+}
+.ar-header-left { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); font-weight: 600; }
+.ar-dot-green { width: 5px; height: 5px; border-radius: 50%; background: var(--green); opacity: 0.7; }
+.ar-immutable { font-size: 10px; color: var(--green); opacity: 0.6; font-style: italic; font-family: var(--font-sans); }
+.ar-body { background: rgba(79,201,138,0.04); padding: 16px 18px; display: flex; flex-direction: column; gap: 0; }
+.ar-row {
+  display: grid; grid-template-columns: 90px 1fr;
+  gap: 12px; padding: 6px 0;
+  border-bottom: 1px solid rgba(79,201,138,0.1);
+  align-items: baseline;
+}
+.ar-row:last-child { border-bottom: none; }
+.ar-k { font-size: 10px; color: var(--green); opacity: 0.6; letter-spacing: 0.06em; }
+.ar-v { font-size: 11px; color: var(--green); font-weight: 500; letter-spacing: 0.03em; }
+
+/* ═══════════════════════════════════════════════
+   PAGE 7 — CONTACT
+═══════════════════════════════════════════════ */
+#page-contact.active { display: block; }
+
+.contact-wrap {
+  min-height: calc(100vh - var(--nav-h));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px var(--pad);
+}
+.contact-inner { max-width: 480px; width: 100%; }
+.contact-mark-sm {
+  width: 48px; height: 48px; margin-bottom: 32px;
+}
+.contact-title { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; color: var(--t-0); margin-bottom: 12px; }
+.contact-desc { font-family: var(--font-sans); font-size: 14px; color: var(--t-2); line-height: 1.7; margin-bottom: 36px; }
+.contact-form { display: flex; flex-direction: column; gap: 12px; }
+.contact-input {
+  width: 100%; font-family: var(--font-mono); font-size: 12px;
+  color: var(--t-0); background: var(--bg-1); border: 1px solid var(--border-1);
+  border-radius: var(--r-md); padding: 12px 16px; outline: none;
+  transition: border-color 0.15s; letter-spacing: 0.02em;
+}
+.contact-input:focus { border-color: var(--blue-bd); }
+.contact-input::placeholder { color: var(--t-2); }
+.contact-textarea { resize: vertical; min-height: 100px; }
+.contact-success { display:none; padding: 20px; text-align: center; }
+.contact-success.show { display: block; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .about-hero-inner { grid-template-columns: 1fr; }
+  .about-stat-panel { position: static; }
+  .system-layers { grid-template-columns: 1fr 1fr; }
+  .oics-grid { grid-template-columns: 1fr; }
+  .oics-grid-full { grid-column: 1; }
+  .oics-integrity-strip { grid-template-columns: 1fr 1fr; }
+  .oics-cell:nth-child(2){ border-right:none; }
+  .oics-cell:nth-child(3),.oics-cell:nth-child(4){ border-top: 1px solid var(--border-0); }
+  .btp-layout { grid-template-columns: 1fr; }
+  .btp-sidebar { display: none; }
+  .btp-stats { grid-template-columns: 1fr 1fr; }
+  .table-head,.table-row { grid-template-columns: 2fr 1fr 72px; }
+  .table-th:nth-child(3),.table-td:nth-child(3),
+  .table-th:nth-child(4),.table-td:nth-child(4){ display:none; }
+  .record-integrity { grid-template-columns: 1fr 1fr; }
+  .ri-cell:nth-child(2){ border-right:none; }
+  .ri-cell:nth-child(3),.ri-cell:nth-child(4){ border-top:1px solid var(--border-0); }
+  .record-grid { grid-template-columns: 1fr; }
+  .record-grid-full { grid-column: 1; }
+}
+
+@media(max-width:680px){
+  :root{ --nav-h:52px; }
+  .nav-links{ display:none; }
+  .system-layers{ grid-template-columns: 1fr; }
+  .btp-stats { grid-template-columns: 1fr 1fr; }
+  .doc-grid { grid-template-columns: 1fr; }
+  .record-top { flex-direction: column; }
+  .record-integrity { grid-template-columns: 1fr 1fr; }
+}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:9999px;}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav id="site-nav">
+  <div class="nav-brand" onclick="showPage('entry')">
+    <div class="nav-brand-dot"></div>
+    Virgotech
+  </div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="showPage('about')">system</span>
+    <span class="nav-link" onclick="showPage('oics')">oics</span>
+    <span class="nav-link" onclick="showPage('btp')">btp</span>
+    <span class="nav-link" onclick="showPage('docs')">documents</span>
+    <span class="nav-link" onclick="showPage('contact')">contact</span>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge live"><span class="live-dot"></span>system active</span>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 1 — ENTRY
+═══════════════════════════════════════════════ -->
+<div id="page-entry" class="page active">
+  <div class="entry-glow"></div>
+
+  <div class="entry-mark-wrap fade-up">
+    <div class="entry-mark-glow"></div>
+    <!-- Virgotech mark — SVG recreation of the dot constellation -->
+    <svg class="vt-mark" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="dot-grad" cx="35%" cy="30%" r="60%">
+          <stop offset="0%" stop-color="#A8C8FF"/>
+          <stop offset="100%" stop-color="#5B8EFF"/>
+        </radialGradient>
+        <radialGradient id="dot-grad-sm" cx="35%" cy="30%" r="60%">
+          <stop offset="0%" stop-color="#8ABAFF"/>
+          <stop offset="100%" stop-color="#4070E0"/>
+        </radialGradient>
+        <filter id="glow-f" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Outer ring dots -->
+      <circle cx="100" cy="28" r="4.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.9"/>
+      <circle cx="124" cy="33" r="3.2" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.75"/>
+      <circle cx="80" cy="36" r="3.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.8"/>
+      <circle cx="144" cy="50" r="7.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.9"/>
+      <circle cx="60" cy="50" r="6.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.85"/>
+      <circle cx="162" cy="68" r="3.5" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.7"/>
+      <circle cx="42" cy="64" r="3" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.65"/>
+      <!-- Middle ring -->
+      <circle cx="168" cy="92" r="6" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.85"/>
+      <circle cx="32" cy="88" r="4" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.7"/>
+      <circle cx="170" cy="118" r="3.5" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.7"/>
+      <circle cx="30" cy="114" r="3" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.6"/>
+      <!-- Lower ring -->
+      <circle cx="156" cy="140" r="6.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.85"/>
+      <circle cx="44" cy="136" r="5.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.8"/>
+      <circle cx="140" cy="158" r="4.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.8"/>
+      <circle cx="62" cy="154" r="3.8" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.7"/>
+      <circle cx="120" cy="168" r="5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.85"/>
+      <circle cx="84" cy="166" r="3" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.65"/>
+      <circle cx="100" cy="175" r="3.5" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.7"/>
+      <!-- Inner cluster -->
+      <circle cx="128" cy="76" r="9" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.95"/>
+      <circle cx="76" cy="88" r="7.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.9"/>
+      <circle cx="110" cy="105" r="5" fill="url(#dot-grad-sm)" filter="url(#glow-f)" opacity="0.8"/>
+      <circle cx="82" cy="120" r="6.5" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.85"/>
+      <circle cx="128" cy="128" r="6" fill="url(#dot-grad)" filter="url(#glow-f)" opacity="0.82"/>
+      <!-- Micro dots -->
+      <circle cx="100" cy="62" r="2.2" fill="url(#dot-grad-sm)" opacity="0.5"/>
+      <circle cx="148" cy="106" r="2" fill="url(#dot-grad-sm)" opacity="0.45"/>
+      <circle cx="54" cy="110" r="2" fill="url(#dot-grad-sm)" opacity="0.4"/>
+      <circle cx="96" cy="144" r="2.2" fill="url(#dot-grad-sm)" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <p class="entry-tagline fade-up delay-2">Look at it this way.</p>
+  <button class="entry-action fade-up delay-3" onclick="showPage('about')">Enter System</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 2 — ABOUT
+═══════════════════════════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="container">
+    <div class="about-hero">
+      <div class="about-hero-inner">
+        <div>
+          <div class="section-label fade-up">holding system · v1.0</div>
+          <h1 class="about-title fade-up delay-1">Virgotech</h1>
+          <p class="about-subtitle fade-up delay-2">Evidentiary Infrastructure</p>
+          <p class="about-desc u-sans fade-up delay-3">
+            Virgotech stewards the protocol layer that governs document access,
+            verification, and record generation across all registered modules.
+            Every interaction executed within the system is traceable back to
+            this authority. The system does not perform — it evidences.
+          </p>
+        </div>
+        <div class="about-stat-panel fade-up delay-2">
+          <div class="card-header">
+            <span class="card-header-label">authority record</span>
+            <span class="badge badge-green"><span class="badge-dot"></span>verified</span>
+          </div>
+          <div class="card-body">
+            <div class="field-list">
+              <div class="field-row"><span class="field-k">entity</span><span class="field-v">Virgotech Holdings</span></div>
+              <div class="field-row"><span class="field-k">standard</span><span class="field-v accent-blue">OICS v1.0</span></div>
+              <div class="field-row"><span class="field-k">protocol</span><span class="field-v">BTP · active</span></div>
+              <div class="field-row"><span class="field-k">hash algo</span><span class="field-v">SHA-256</span></div>
+              <div class="field-row"><span class="field-k">registered</span><span class="field-v">2024-09-01T00:00:00Z</span></div>
+              <div class="field-row"><span class="field-k">status</span><span class="field-v accent-green">active · trusted</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="system-layers fade-up">
+      <div class="layer-card">
+        <div class="layer-num"><span class="layer-dot"></span>layer 01</div>
+        <div class="layer-name">Virgotech</div>
+        <div class="layer-role">The parent holding entity. Stewards the system and establishes the authority under which all records are issued.</div>
+        <div class="layer-footer">
+          <span class="badge badge-blue">authority</span>
+          <span style="font-size:10px;color:var(--t-3);letter-spacing:0.1em;">root</span>
+        </div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num"><span class="layer-dot"></span>layer 02</div>
+        <div class="layer-name">OICS</div>
+        <div class="layer-role">The evidentiary standard. Defines what a valid, sealed access record looks like — SHA-256, timestamp, provenance chain.</div>
+        <div class="layer-footer">
+          <span class="badge badge-blue">standard</span>
+          <span style="font-size:10px;color:var(--t-3);letter-spacing:0.1em;">v1.0</span>
+        </div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num"><span class="layer-dot"></span>layer 03</div>
+        <div class="layer-name">BTP</div>
+        <div class="layer-role">The operational surface. Where documents, claims, and records are processed and OICS records are generated in real time.</div>
+        <div class="layer-footer">
+          <span class="badge badge-amber">protocol</span>
+          <span style="font-size:10px;color:var(--t-3);letter-spacing:0.1em;">active</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:80px;"></div>
+    <div class="divider" style="margin-bottom:48px;"></div>
+    <div style="display:flex;gap:16px;padding-bottom:80px;">
+      <button class="btn btn-primary" onclick="showPage('docs')">View Documents →</button>
+      <button class="btn" onclick="showPage('oics')">OICS Standard</button>
+      <button class="btn" onclick="showPage('btp')">BTP Protocol</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 3 — OICS
+═══════════════════════════════════════════════ -->
+<div id="page-oics" class="page">
+  <div class="container">
+    <div class="oics-hero fade-up">
+      <div>
+        <div class="section-label">open integrity certification standard</div>
+        <h1 style="font-size:clamp(32px,5vw,52px);font-weight:600;letter-spacing:-0.04em;line-height:1;color:var(--t-0);margin-bottom:12px;">OICS Record</h1>
+        <p style="font-family:var(--font-sans);font-size:14px;color:var(--t-2);font-style:italic;margin-bottom:20px;">Verified evidentiary artifact · tamper-evident · immutable</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-blue"><span class="badge-dot"></span>verified</span>
+          <span class="badge badge-amber"><span class="badge-dot"></span>sealed</span>
+          <span class="badge badge-neutral">v1.0</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0;">
+        <div class="oics-mark-large"><span class="oics-mark-large-text">OICS</span></div>
+        <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t-2);">verified mark</span>
+      </div>
+    </div>
+
+    <div class="oics-integrity-strip fade-up delay-1">
+      <div class="oics-cell"><span class="oics-cell-val blue">SHA-256</span><span class="oics-cell-key">hash algorithm</span></div>
+      <div class="oics-cell"><span class="oics-cell-val green">verified</span><span class="oics-cell-key">record status</span></div>
+      <div class="oics-cell"><span class="oics-cell-val">3</span><span class="oics-cell-key">provenance steps</span></div>
+      <div class="oics-cell"><span class="oics-cell-val green">immutable</span><span class="oics-cell-key">seal status</span></div>
+    </div>
+
+    <div class="oics-grid fade-up delay-2">
+      <div class="card" style="border-color:var(--blue-bd);">
+        <div class="card-header">
+          <span class="card-header-label">SHA-256 · access hash</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-blue"><span class="badge-dot"></span>verified</span>
+            <button class="btn" style="padding:4px 10px;font-size:10px;" id="oics-copy-btn" onclick="copyHash()">copy</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="sha-display">
+            a3f7c1e2&nbsp;9b04d85f&nbsp;2e6a1c3d&nbsp;7f91b40e<br>
+            <span class="dim">c8d52a1f&nbsp;4e097b63&nbsp;1d3f8a29&nbsp;e6c04b75</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-header-label">record metadata</span><span class="badge badge-amber"><span class="badge-dot"></span>sealed</span></div>
+        <div class="card-body">
+          <div class="field-list">
+            <div class="field-row"><span class="field-k">timestamp</span><span class="field-v">2025-03-27T09:41:02Z</span></div>
+            <div class="field-row"><span class="field-k">session</span><span class="field-v">session_id:7f3a</span></div>
+            <div class="field-row"><span class="field-k">document</span><span class="field-v">protocol_spec_v2</span></div>
+            <div class="field-row"><span class="field-k">vault</span><span class="field-v">restricted</span></div>
+            <div class="field-row"><span class="field-k">issued by</span><span class="field-v accent-blue">Virgotech · OICS v1.0</span></div>
+            <div class="field-row"><span class="field-k">status</span><span class="field-v accent-green">committed · immutable</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card oics-grid-full">
+        <div class="card-header">
+          <span class="card-header-label">provenance chain</span>
+          <span class="badge badge-green"><span class="badge-dot"></span>3 of 3 complete</span>
+        </div>
+        <div class="card-body" style="padding-top:12px;padding-bottom:12px;">
+          <div class="prov-chain">
+            <div class="prov-step">
+              <div class="prov-track"><span class="prov-dot done"></span><span class="prov-line"></span></div>
+              <div class="prov-content">
+                <div class="prov-idx">step 01</div>
+                <div class="prov-event">Document access initiated by session:7f3a</div>
+                <div class="prov-time">2025-03-27T09:41:00Z</div>
+              </div>
+            </div>
+            <div class="prov-step">
+              <div class="prov-track"><span class="prov-dot done"></span><span class="prov-line"></span></div>
+              <div class="prov-content">
+                <div class="prov-idx">step 02</div>
+                <div class="prov-event">SHA-256 hash computed · access record generated</div>
+                <div class="prov-time">2025-03-27T09:41:01Z</div>
+              </div>
+            </div>
+            <div class="prov-step">
+              <div class="prov-track"><span class="prov-dot done"></span></div>
+              <div class="prov-content">
+                <div class="prov-idx">step 03</div>
+                <div class="prov-event">Record committed · OICS mark issued · document resolved</div>
+                <div class="prov-time">2025-03-27T09:41:02Z</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verify panel -->
+    <div style="margin:32px 0 80px;">
+      <div class="card fade-up delay-3">
+        <div class="card-header"><span class="card-header-label">verify this record</span><span class="badge badge-neutral">OICS v1.0</span></div>
+        <div class="card-body" style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;flex-wrap:wrap;">
+          <input id="verify-input" class="intent-input" placeholder="paste sha-256 hash to verify…" spellcheck="false" autocomplete="off" style="margin:0;">
+          <button class="btn btn-primary" onclick="runVerify()">verify →</button>
+          <div id="verify-result" style="grid-column:1/-1;display:none;padding:10px 14px;border-radius:var(--r-md);font-size:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 4 — BTP
+═══════════════════════════════════════════════ -->
+<div id="page-btp" class="page">
+  <div class="btp-layout">
+    <div class="btp-sidebar">
+      <div class="btp-sb-section">
+        <div class="btp-sb-label">workspace</div>
+        <div class="btp-sb-item active"><span class="btp-sb-dot on"></span>records<span class="btp-sb-count">247</span></div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>claims<span class="btp-sb-count">18</span></div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>documents<span class="btp-sb-count">94</span></div>
+      </div>
+      <div class="btp-sb-divider"></div>
+      <div class="btp-sb-section">
+        <div class="btp-sb-label">filters</div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>resolved</div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>pending</div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>flagged</div>
+      </div>
+      <div class="btp-sb-divider"></div>
+      <div class="btp-sb-section">
+        <div class="btp-sb-label">system</div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>OICS standard</div>
+        <div class="btp-sb-item"><span class="btp-sb-dot"></span>Virgotech</div>
+      </div>
+    </div>
+    <div class="btp-main">
+      <div class="btp-toolbar fade-up">
+        <div>
+          <div class="btp-page-title">Access Records</div>
+          <div class="btp-page-sub">247 records · all resolved · OICS-verified</div>
+        </div>
+        <div class="btp-actions">
+          <button class="btn">export</button>
+          <button class="btn btn-primary">new record</button>
+        </div>
+      </div>
+      <div class="btp-stats fade-up delay-1">
+        <div class="btp-stat"><span class="btp-stat-val">247</span><span class="btp-stat-key">total records</span></div>
+        <div class="btp-stat"><span class="btp-stat-val green">247</span><span class="btp-stat-key">resolved</span></div>
+        <div class="btp-stat"><span class="btp-stat-val blue">247</span><span class="btp-stat-key">OICS verified</span></div>
+        <div class="btp-stat"><span class="btp-stat-val">0</span><span class="btp-stat-key">pending</span></div>
+      </div>
+      <div class="table-wrap fade-up delay-2">
+        <div class="table-head">
+          <div class="table-th">document</div>
+          <div class="table-th">status</div>
+          <div class="table-th">sha-256</div>
+          <div class="table-th">timestamp</div>
+          <div class="table-th"></div>
+        </div>
+        <div class="table-body">
+          <div class="table-row">
+            <div class="table-td name">Protocol_Spec_v2.pdf<div class="table-td-sub">vault:restricted · session:7f3a</div></div>
+            <div class="table-td"><span class="badge badge-green"><span class="badge-dot"></span>resolved</span></div>
+            <div class="table-td"><span class="hash-val">a3f7c1e2·9b04···</span></div>
+            <div class="table-td">2025-03-27 09:41</div>
+            <div class="table-td"><button class="open-btn" onclick="showRecord('Protocol_Spec_v2.pdf','a3f7c1e2·9b04d85f·2e6a1c3d·7f91b40e','2025-03-27T09:41:02Z','session_id:7f3a')">open →</button></div>
+          </div>
+          <div class="table-row">
+            <div class="table-td name">Access_Policy_Draft.docx<div class="table-td-sub">vault:restricted · session:4a2c</div></div>
+            <div class="table-td"><span class="badge badge-green"><span class="badge-dot"></span>resolved</span></div>
+            <div class="table-td"><span class="hash-val">f2c8a104·3d17···</span></div>
+            <div class="table-td">2025-03-27 08:14</div>
+            <div class="table-td"><button class="open-btn" onclick="showRecord('Access_Policy_Draft.docx','f2c8a104·3d17e8b2·9a45f201·c83e6d7a','2025-03-27T08:14:33Z','session_id:4a2c')">open →</button></div>
+          </div>
+          <div class="table-row">
+            <div class="table-td name">system_log_20250326.txt<div class="table-td-sub">vault:read-only · session:9b1f</div></div>
+            <div class="table-td"><span class="badge badge-amber"><span class="badge-dot"></span>pending</span></div>
+            <div class="table-td"><span style="color:var(--t-3);font-size:12px;">—</span></div>
+            <div class="table-td">2025-03-26 22:58</div>
+            <div class="table-td"><button class="open-btn">open →</button></div>
+          </div>
+          <div class="table-row">
+            <div class="table-td name">config_schema_v4.json<div class="table-td-sub">vault:read-only · session:2d8e</div></div>
+            <div class="table-td"><span class="badge badge-green"><span class="badge-dot"></span>resolved</span></div>
+            <div class="table-td"><span class="hash-val">8e3b2f90·c14a···</span></div>
+            <div class="table-td">2025-03-26 17:33</div>
+            <div class="table-td"><button class="open-btn" onclick="showRecord('config_schema_v4.json','8e3b2f90·c14a7d3e·5f82b901·d4e72a6c','2025-03-26T17:33:11Z','session_id:2d8e')">open →</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 5 — DOCUMENTS
+═══════════════════════════════════════════════ -->
+<div id="page-docs" class="page">
+  <div class="container">
+    <div class="docs-header fade-up">
+      <h1 class="docs-title">Documents</h1>
+      <p class="docs-sub u-sans">Access is layered. Some materials are open. Others require intent or qualification. Document access is a system event — it generates a record.</p>
+    </div>
+
+    <div class="access-layers">
+
+      <!-- OPEN LAYER -->
+      <div class="access-layer fade-up">
+        <div class="layer-header">
+          <span class="layer-tag open">open</span>
+          <span class="layer-title">Public Materials</span>
+          <span class="layer-desc u-sans">No friction · freely accessible</span>
+        </div>
+        <div class="doc-grid">
+          <div class="doc-card" onclick="showRecord('Virgotech_Overview.pdf','d4a8f201·7c3e9b02·1f5a8c4d·3b7e2f90','2025-03-27T10:00:00Z','public')">
+            <div class="doc-card-top">
+              <div class="doc-icon blue">PDF</div>
+              <span class="badge badge-green">open</span>
+            </div>
+            <div><div class="doc-name">Virgotech_Overview.pdf</div><div class="doc-meta">System overview · 2.4 MB · public</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">OICS · verified</span><span style="font-size:11px;color:var(--blue-bright);">access →</span></div>
+          </div>
+          <div class="doc-card" onclick="showRecord('OICS_Standard_v1.pdf','8b1f4c2a·9e07d3f1·2a6b5c8e·4f9d1a03','2025-03-27T10:01:00Z','public')">
+            <div class="doc-card-top">
+              <div class="doc-icon blue">PDF</div>
+              <span class="badge badge-green">open</span>
+            </div>
+            <div><div class="doc-name">OICS_Standard_v1.pdf</div><div class="doc-meta">Evidentiary standard · 1.8 MB · public</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">OICS · verified</span><span style="font-size:11px;color:var(--blue-bright);">access →</span></div>
+          </div>
+          <div class="doc-card" onclick="showRecord('BTP_Protocol_Summary.pdf','3c9e7d1b·5f2a8b04·7e1c3d9f·2a6b4c08','2025-03-27T10:02:00Z','public')">
+            <div class="doc-card-top">
+              <div class="doc-icon">PDF</div>
+              <span class="badge badge-green">open</span>
+            </div>
+            <div><div class="doc-name">BTP_Protocol_Summary.pdf</div><div class="doc-meta">Protocol overview · 980 KB · public</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">OICS · verified</span><span style="font-size:11px;color:var(--blue-bright);">access →</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERIFIED LAYER -->
+      <div class="access-layer fade-up delay-1">
+        <div class="layer-header">
+          <span class="layer-tag verified">verified</span>
+          <span class="layer-title">Intent-Based Access</span>
+          <span class="layer-desc u-sans">Provide minimal signal to expand access</span>
+        </div>
+        <div class="doc-grid" style="margin-bottom:16px;">
+          <div class="doc-card" onclick="showIntentForm()">
+            <div class="doc-card-top">
+              <div class="doc-icon">PDF</div>
+              <span class="badge badge-blue">verified</span>
+            </div>
+            <div><div class="doc-name">Protocol_Spec_v2.pdf</div><div class="doc-meta">Technical specification · 14.2 KB · intent required</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">OICS · restricted</span><span style="font-size:11px;color:var(--blue-bright);">request access →</span></div>
+          </div>
+          <div class="doc-card" onclick="showIntentForm()">
+            <div class="doc-card-top">
+              <div class="doc-icon">DOC</div>
+              <span class="badge badge-blue">verified</span>
+            </div>
+            <div><div class="doc-name">Access_Policy_Draft.docx</div><div class="doc-meta">Policy draft · 8.6 KB · intent required</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">OICS · restricted</span><span style="font-size:11px;color:var(--blue-bright);">request access →</span></div>
+          </div>
+        </div>
+
+        <!-- Intent form -->
+        <div class="intent-form-wrap" id="intent-form">
+          <div class="intent-title">Request access</div>
+          <div class="intent-desc u-sans">Provide a brief signal of intent. Access expands progressively based on engagement and context.</div>
+          <div id="intent-fields">
+            <div class="intent-fields">
+              <input class="intent-input" type="email" placeholder="email address" id="intent-email">
+              <input class="intent-input" type="text" placeholder="brief context — who you are or why you're here" id="intent-context">
+            </div>
+            <div style="display:flex;gap:12px;margin-top:12px;">
+              <button class="btn btn-primary" onclick="submitIntent()">submit signal →</button>
+              <button class="btn btn-ghost" onclick="closeIntentForm()">cancel</button>
+            </div>
+          </div>
+          <div class="intent-submitted" id="intent-success">
+            <div class="intent-submitted-icon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="var(--green)" stroke-width="1.2"/><path d="M5.5 9.5L7.5 11.5L12.5 6.5" stroke="var(--green)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div style="font-size:13px;color:var(--t-0);margin-bottom:6px;">Signal received.</div>
+            <div class="u-sans" style="font-size:12px;color:var(--t-2);">The system has recorded your intent. Access will expand based on context and engagement.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLLED LAYER -->
+      <div class="access-layer fade-up delay-2" style="margin-bottom:80px;">
+        <div class="layer-header">
+          <span class="layer-tag controlled">controlled</span>
+          <span class="layer-title">Restricted Materials</span>
+          <span class="layer-desc u-sans">Manual or qualified access only</span>
+        </div>
+        <div class="doc-grid">
+          <div class="doc-card locked">
+            <div class="doc-card-top">
+              <div class="doc-icon">PDF</div>
+              <span class="badge badge-amber">controlled</span>
+            </div>
+            <div><div class="doc-name">Governance_Framework_v3.pdf</div><div class="doc-meta">Full governance · restricted · approval required</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">manual approval</span><span style="font-size:11px;color:var(--t-3);">locked</span></div>
+          </div>
+          <div class="doc-card locked">
+            <div class="doc-card-top">
+              <div class="doc-icon">JSON</div>
+              <span class="badge badge-amber">controlled</span>
+            </div>
+            <div><div class="doc-name">System_Architecture_Full.json</div><div class="doc-meta">Full system schema · restricted · approval required</div></div>
+            <div class="doc-footer"><span style="font-size:10px;color:var(--t-2);">manual approval</span><span style="font-size:11px;color:var(--t-3);">locked</span></div>
+          </div>
+          <div class="doc-card" onclick="showPage('contact')" style="border-style:dashed;">
+            <div class="doc-card-top">
+              <div class="doc-icon" style="background:transparent;border-color:var(--border-0);">+</div>
+            </div>
+            <div><div class="doc-name" style="color:var(--t-2);">Request qualified access</div><div class="doc-meta">Contact the steward directly</div></div>
+            <div class="doc-footer"><span style="font-size:11px;color:var(--blue-bright);">contact steward →</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 6 — RECORD RESOLUTION
+═══════════════════════════════════════════════ -->
+<div id="page-record" class="page">
+  <div class="record-back" onclick="showPage('docs')">← back to documents</div>
+  <div class="record-wrap">
+    <div class="record-top fade-up">
+      <div class="record-title-block">
+        <div class="record-eyebrow">OICS · resolved access record</div>
+        <h1 class="record-main-title" id="rec-title">Protocol_Spec_v2.pdf</h1>
+        <p class="record-sub">Verified evidentiary artifact · tamper-evident · immutable</p>
+        <div class="record-badges">
+          <span class="badge badge-green"><span class="badge-dot"></span>access granted</span>
+          <span class="badge badge-blue"><span class="badge-dot"></span>OICS verified</span>
+          <span class="badge badge-neutral">SHA-256</span>
+        </div>
+      </div>
+      <div class="record-oics-mark">
+        <span class="record-oics-text">OICS</span>
+      </div>
+    </div>
+
+    <div class="record-integrity fade-up delay-1">
+      <div class="ri-cell"><span class="ri-val blue">SHA-256</span><span class="ri-key">algorithm</span></div>
+      <div class="ri-cell"><span class="ri-val green">verified</span><span class="ri-key">status</span></div>
+      <div class="ri-cell"><span class="ri-val">3</span><span class="ri-key">provenance steps</span></div>
+      <div class="ri-cell"><span class="ri-val green">immutable</span><span class="ri-key">seal</span></div>
+    </div>
+
+    <div class="record-grid fade-up delay-2">
+      <!-- SHA card -->
+      <div class="card" style="border-color:var(--blue-bd);">
+        <div class="card-header"><span class="card-header-label">SHA-256 · access hash</span><span class="badge badge-blue"><span class="badge-dot"></span>verified</span></div>
+        <div class="card-body"><div class="sha-display" id="rec-hash">a3f7c1e2 9b04d85f 2e6a1c3d 7f91b40e<br><span class="dim">c8d52a1f 4e097b63 1d3f8a29 e6c04b75</span></div></div>
+      </div>
+      <!-- Metadata card -->
+      <div class="card">
+        <div class="card-header"><span class="card-header-label">record metadata</span><span class="badge badge-amber"><span class="badge-dot"></span>sealed</span></div>
+        <div class="card-body">
+          <div class="field-list">
+            <div class="field-row"><span class="field-k">timestamp</span><span class="field-v" id="rec-ts">2025-03-27T09:41:02Z</span></div>
+            <div class="field-row"><span class="field-k">session</span><span class="field-v" id="rec-session">session_id:7f3a</span></div>
+            <div class="field-row"><span class="field-k">document</span><span class="field-v" id="rec-doc">protocol_spec_v2</span></div>
+            <div class="field-row"><span class="field-k">issued by</span><span class="field-v accent-blue">Virgotech · OICS v1.0</span></div>
+            <div class="field-row"><span class="field-k">status</span><span class="field-v accent-green">committed · immutable</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document viewer -->
+      <div class="record-grid-full">
+        <div class="doc-viewer">
+          <div class="doc-viewer-bar">
+            <span class="doc-viewer-title" id="rec-viewer-title">Protocol_Spec_v2.pdf</span>
+            <span class="badge badge-green"><span class="badge-dot"></span>access granted</span>
+          </div>
+          <div class="doc-viewer-body">
+            <div class="skeleton" style="width:90%"></div>
+            <div class="skeleton" style="width:100%"></div>
+            <div class="skeleton" style="width:76%"></div>
+            <div class="skeleton" style="width:85%"></div>
+            <div class="skeleton" style="width:54%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Access record -->
+      <div class="record-grid-full">
+        <div class="access-record-block">
+          <div class="ar-header">
+            <div class="ar-header-left"><span class="ar-dot-green"></span>access record</div>
+            <span class="ar-immutable">committed · immutable</span>
+          </div>
+          <div class="ar-body">
+            <div class="ar-row"><span class="ar-k">sha-256</span><span class="ar-v" id="rec-ar-hash">a3f7c1e2·9b04d85f·2e6a1c3d·[sealed]</span></div>
+            <div class="ar-row"><span class="ar-k">timestamp</span><span class="ar-v" id="rec-ar-ts">2025-03-27T09:41:02Z</span></div>
+            <div class="ar-row"><span class="ar-k">session</span><span class="ar-v" id="rec-ar-session">session_id:7f3a</span></div>
+            <div class="ar-row"><span class="ar-k">document</span><span class="ar-v" id="rec-ar-doc">protocol_spec_v2</span></div>
+            <div class="ar-row"><span class="ar-k">status</span><span class="ar-v">committed · immutable · verified</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 7 — CONTACT
+═══════════════════════════════════════════════ -->
+<div id="page-contact" class="page">
+  <div class="contact-wrap">
+    <div class="contact-inner fade-up">
+      <svg class="contact-mark-sm" viewBox="0 0 48 48" fill="none">
+        <defs>
+          <radialGradient id="cg" cx="35%" cy="30%" r="60%"><stop offset="0%" stop-color="#A8C8FF"/><stop offset="100%" stop-color="#5B8EFF"/></radialGradient>
+        </defs>
+        <circle cx="24" cy="8" r="3" fill="url(#cg)" opacity="0.9"/>
+        <circle cx="36" cy="14" r="4.5" fill="url(#cg)" opacity="0.85"/>
+        <circle cx="12" cy="16" r="3.5" fill="url(#cg)" opacity="0.8"/>
+        <circle cx="40" cy="26" r="3" fill="url(#cg)" opacity="0.75"/>
+        <circle cx="8"  cy="28" r="2.5" fill="url(#cg)" opacity="0.7"/>
+        <circle cx="36" cy="36" r="4" fill="url(#cg)" opacity="0.85"/>
+        <circle cx="14" cy="36" r="3.5" fill="url(#cg)" opacity="0.8"/>
+        <circle cx="24" cy="42" r="3" fill="url(#cg)" opacity="0.75"/>
+        <circle cx="24" cy="24" r="5" fill="url(#cg)" opacity="0.95"/>
+      </svg>
+      <h1 class="contact-title">Steward Contact</h1>
+      <p class="contact-desc u-sans">For controlled access requests, qualified engagements, or direct correspondence with the Virgotech steward.</p>
+
+      <div id="contact-form-wrap">
+        <div class="contact-form">
+          <input class="contact-input" type="text" placeholder="name" id="c-name">
+          <input class="contact-input" type="email" placeholder="email address" id="c-email">
+          <textarea class="contact-input contact-textarea" placeholder="your message or access request" id="c-msg"></textarea>
+          <button class="btn btn-primary" style="align-self:flex-start;" onclick="submitContact()">send →</button>
+        </div>
+      </div>
+
+      <div class="contact-success" id="contact-success">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green-bd);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="var(--green)" stroke-width="1.2"/><path d="M5.5 9.5L7.5 11.5L12.5 6.5" stroke="var(--green)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div style="font-size:15px;font-weight:500;color:var(--t-0);margin-bottom:8px;">Message received.</div>
+        <div class="u-sans" style="font-size:13px;color:var(--t-2);">The steward will respond directly. A system record has been created for this correspondence.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── PAGE ROUTER ─── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) {
+    page.classList.add('active');
+    page.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+  const link = document.querySelector(`.nav-link[onclick*="'${id}'"]`);
+  if (link) link.classList.add('active');
+  // Re-trigger animations
+  page?.querySelectorAll('.fade-up').forEach(el => {
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+  });
+}
+
+/* ─── RECORD RESOLUTION ─── */
+function showRecord(name, hash, ts, session) {
+  document.getElementById('rec-title').textContent = name;
+  document.getElementById('rec-viewer-title').textContent = name;
+  const docSlug = name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  document.getElementById('rec-doc').textContent = docSlug;
+  document.getElementById('rec-ts').textContent = ts;
+  document.getElementById('rec-session').textContent = session;
+  document.getElementById('rec-hash').innerHTML = hash + '<br><span class="dim">c8d52a1f 4e097b63 1d3f8a29 e6c04b75</span>';
+  document.getElementById('rec-ar-hash').textContent = hash.substring(0,32) + '·[sealed]';
+  document.getElementById('rec-ar-ts').textContent = ts;
+  document.getElementById('rec-ar-session').textContent = session;
+  document.getElementById('rec-ar-doc').textContent = docSlug;
+  showPage('record');
+}
+
+/* ─── INTENT FORM ─── */
+function showIntentForm() {
+  const form = document.getElementById('intent-form');
+  form.classList.add('visible');
+  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function closeIntentForm() {
+  document.getElementById('intent-form').classList.remove('visible');
+}
+function submitIntent() {
+  const email = document.getElementById('intent-email').value.trim();
+  if (!email) { document.getElementById('intent-email').focus(); return; }
+  document.getElementById('intent-fields').style.display = 'none';
+  document.getElementById('intent-success').classList.add('visible');
+}
+
+/* ─── CONTACT ─── */
+function submitContact() {
+  const name = document.getElementById('c-name').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  if (!name || !email) return;
+  document.getElementById('contact-form-wrap').style.display = 'none';
+  document.getElementById('contact-success').classList.add('show');
+}
+
+/* ─── OICS VERIFY ─── */
+const VALID = 'a3f7c1e29b04d85f2e6a1c3d7f91b40ec8d52a1f4e097b631d3f8a29e6c04b75';
+function runVerify() {
+  const input = document.getElementById('verify-input').value.trim().replace(/\s+/g,'').toLowerCase();
+  const result = document.getElementById('verify-result');
+  if (!input) return;
+  result.style.display = 'flex';
+  result.style.alignItems = 'center';
+  result.style.gap = '10px';
+  if (input === VALID) {
+    result.style.background = 'var(--green-dim)';
+    result.style.borderLeft = '2px solid var(--green)';
+    result.style.color = 'var(--green)';
+    result.style.padding = '10px 14px';
+    result.style.borderRadius = 'var(--r-md)';
+    result.style.fontSize = '12px';
+    result.textContent = '✓ Hash verified — matches OICS record 7f3a · 2025-03-27T09:41:02Z';
+  } else {
+    result.style.background = 'var(--amber-dim)';
+    result.style.borderLeft = '2px solid var(--amber)';
+    result.style.color = 'var(--amber)';
+    result.style.padding = '10px 14px';
+    result.style.borderRadius = 'var(--r-md)';
+    result.style.fontSize = '12px';
+    result.textContent = '✕ Hash does not match this record';
+  }
+}
+document.getElementById('verify-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') runVerify(); });
+
+/* ─── COPY HASH ─── */
+function copyHash() {
+  navigator.clipboard?.writeText(VALID).then(() => {
+    const btn = document.getElementById('oics-copy-btn');
+    if (btn) { btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 2000); }
+  });
+}
+
+/* ─── ACTIVE NAV ON INIT ─── */
+document.querySelector('.nav-link[onclick*="\'about\'"]') &&
+  (document.querySelector('.nav-link[onclick*="\'about\'"]').classList.remove('active'));
+</script>
+</body>
+</html>
